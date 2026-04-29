@@ -1,0 +1,273 @@
+{% extends "base.html" %}
+
+{% block title %}{{ activity.title }} - 党建活动管理系统{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-0 text-gray-800">{{ activity.title }}</h1>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mt-2 mb-0">
+                    <li class="breadcrumb-item"><a href="{{ url_for('main.dashboard') }}">仪表盘</a></li>
+                    <li class="breadcrumb-item"><a href="{{ url_for('activities.list') }}">活动管理</a></li>
+                    <li class="breadcrumb-item active">{{ activity.title }}</li>
+                </ol>
+            </nav>
+        </div>
+        <div>
+            {% if current_user.has_role('admin') or current_user.has_role('secretary') %}
+                <a href="{{ url_for('activities.edit', activity_id=activity.id) }}" 
+                   class="btn btn-outline-primary me-2">
+                    <i class="bi bi-pencil me-1"></i>编辑
+                </a>
+                {% if activity.status == 'draft' %}
+                    <form method="POST" action="{{ url_for('activities.publish', activity_id=activity.id) }}" 
+                          class="d-inline">
+                        <button type="submit" class="btn btn-success me-2">
+                            <i class="bi bi-check-circle me-1"></i>发布
+                        </button>
+                    </form>
+                {% elif activity.status == 'published' %}
+                    <form method="POST" action="{{ url_for('activities.cancel_activity', activity_id=activity.id) }}" 
+                          class="d-inline" onsubmit="return confirm('确定要取消此活动吗？');">
+                        <button type="submit" class="btn btn-danger me-2">
+                            <i class="bi bi-x-circle me-1"></i>取消活动
+                        </button>
+                    </form>
+                {% endif %}
+            {% endif %}
+            <a href="{{ url_for('activities.list') }}" class="btn btn-secondary">
+                <i class="bi bi-arrow-left me-1"></i>返回
+            </a>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card shadow-sm border-0 mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">活动详情</h6>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-4">
+                        <div class="col-md-6 mb-3">
+                            <div class="d-flex align-items-center">
+                                <i class="bi bi-calendar-event text-primary me-3 fs-4"></i>
+                                <div>
+                                    <div class="text-muted small">活动时间</div>
+                                    <div class="font-weight-bold">
+                                        {{ activity.start_time.strftime('%Y-%m-%d %H:%M') }}
+                                        <span class="mx-1">-</span>
+                                        {{ activity.end_time.strftime('%Y-%m-%d %H:%M') }}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <div class="d-flex align-items-center">
+                                <i class="bi bi-geo-alt text-primary me-3 fs-4"></i>
+                                <div>
+                                    <div class="text-muted small">活动地点</div>
+                                    <div class="font-weight-bold">{{ activity.location or '待定' }}</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <div class="d-flex align-items-center">
+                                <i class="bi bi-tags text-primary me-3 fs-4"></i>
+                                <div>
+                                    <div class="text-muted small">活动类型</div>
+                                    <div class="font-weight-bold">{{ activity.activity_type or '未指定' }}</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <div class="d-flex align-items-center">
+                                <i class="bi bi-people text-primary me-3 fs-4"></i>
+                                <div>
+                                    <div class="text-muted small">报名情况</div>
+                                    <div class="font-weight-bold">
+                                        {{ activity.get_current_registrations() }}人
+                                        {% if activity.max_participants %}
+                                            / {{ activity.max_participants }}人
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <h6 class="text-muted mb-2">活动描述</h6>
+                        <p class="mb-0">{{ activity.description or '暂无描述' }}</p>
+                    </div>
+
+                    {% if activity.registration_deadline %}
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle me-2"></i>
+                        报名截止时间: {{ activity.registration_deadline.strftime('%Y-%m-%d %H:%M') }}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            {% if (current_user.has_role('admin') or current_user.has_role('secretary')) and registrations %}
+            <div class="card shadow-sm border-0 mb-4">
+                <div class="card-header py-3 d-flex justify-content-between align-items-center">
+                    <h6 class="m-0 font-weight-bold text-primary">报名列表</h6>
+                    <a href="{{ url_for('activities.registrations', activity_id=activity.id) }}" 
+                       class="btn btn-sm btn-outline-primary">
+                        查看全部
+                    </a>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>姓名</th>
+                                    <th>报名时间</th>
+                                    <th>状态</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for reg in registrations[:10] %}
+                                <tr>
+                                    <td>{{ reg.user.member.name if reg.user.member else reg.user.username }}</td>
+                                    <td>{{ reg.registered_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                                    <td>
+                                        <span class="badge bg-{{ 'success' if reg.status == 'registered' else 'secondary' }}">
+                                            {{ '已报名' if reg.status == 'registered' else '已取消' }}
+                                        </span>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card shadow-sm border-0 mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">操作</h6>
+                </div>
+                <div class="card-body">
+                    {% if activity.status == 'published' %}
+                        {% if registration and registration.status == 'registered' %}
+                            {% if not checkin %}
+                                {% if activity.start_time <= now and activity.end_time >= now %}
+                                    <a href="{{ url_for('activities.checkin', activity_id=activity.id) }}" 
+                                       class="btn btn-success w-100 mb-2">
+                                        <i class="bi bi-check-circle me-2"></i>立即签到
+                                    </a>
+                                {% elif activity.start_time > now %}
+                                    <div class="alert alert-info text-center small">
+                                        <i class="bi bi-clock me-1"></i>
+                                        签到将在活动开始后开放
+                                    </div>
+                                {% endif %}
+                            {% else %}
+                                {% if not checkin.checkout_time and activity.end_time >= now %}
+                                    <form method="POST" 
+                                          action="{{ url_for('activities.checkout', activity_id=activity.id) }}">
+                                        <button type="submit" class="btn btn-warning w-100 mb-2">
+                                            <i class="bi bi-box-arrow-left me-2"></i>签退
+                                        </button>
+                                    </form>
+                                {% elif checkin.checkout_time %}
+                                    <div class="alert alert-success text-center small">
+                                        <i class="bi bi-check-circle-fill me-1"></i>
+                                        已完成签到和签退
+                                    </div>
+                                {% endif %}
+                            {% endif %}
+
+                            <form method="POST" 
+                                  action="{{ url_for('activities.cancel_registration', activity_id=activity.id) }}"
+                                  onsubmit="return confirm('确定要取消报名吗？');">
+                                <button type="submit" class="btn btn-outline-danger w-100">
+                                    <i class="bi bi-x-circle me-1"></i>取消报名
+                                </button>
+                            </form>
+                        {% elif not registration or registration.status == 'cancelled' %}
+                            {% if activity.is_registration_open() %}
+                                {% if activity.get_available_spots() is none or activity.get_available_spots() > 0 %}
+                                    <form method="POST" 
+                                          action="{{ url_for('activities.register', activity_id=activity.id) }}">
+                                        <button type="submit" class="btn btn-primary w-100">
+                                            <i class="bi bi-person-plus me-1"></i>立即报名
+                                        </button>
+                                    </form>
+                                {% else %}
+                                    <div class="alert alert-warning text-center">
+                                        <i class="bi bi-exclamation-triangle me-1"></i>
+                                        名额已满
+                                    </div>
+                                {% endif %}
+                            {% else %}
+                                <div class="alert alert-secondary text-center">
+                                    <i class="bi bi-x-circle me-1"></i>
+                                    报名已结束
+                                </div>
+                            {% endif %}
+                        {% endif %}
+                    {% elif activity.status == 'draft' %}
+                        <div class="alert alert-secondary text-center">
+                            <i class="bi bi-pencil me-1"></i>
+                            此活动为草稿，暂不开放报名
+                        </div>
+                    {% elif activity.status == 'cancelled' %}
+                        <div class="alert alert-danger text-center">
+                            <i class="bi bi-x-circle me-1"></i>
+                            此活动已取消
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            {% if checkin %}
+            <div class="card shadow-sm border-0 mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">我的签到记录</h6>
+                </div>
+                <div class="card-body">
+                    <ul class="list-group list-group-flush">
+                        <li class="list-group-item px-0">
+                            <div class="d-flex justify-content-between">
+                                <span class="text-muted">签到时间</span>
+                                <span>{{ checkin.checkin_time.strftime('%Y-%m-%d %H:%M') }}</span>
+                            </div>
+                        </li>
+                        <li class="list-group-item px-0">
+                            <div class="d-flex justify-content-between">
+                                <span class="text-muted">签退时间</span>
+                                <span>
+                                    {% if checkin.checkout_time %}
+                                        {{ checkin.checkout_time.strftime('%Y-%m-%d %H:%M') }}
+                                    {% else %}
+                                        <span class="text-muted">未签退</span>
+                                    {% endif %}
+                                </span>
+                            </div>
+                        </li>
+                        {% if checkin.get_duration() %}
+                        <li class="list-group-item px-0">
+                            <div class="d-flex justify-content-between">
+                                <span class="text-muted">活动时长</span>
+                                <span>{{ checkin.get_duration()|int }} 分钟</span>
+                            </div>
+                        </li>
+                        {% endif %}
+                    </ul>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block title %}登录 - 党建活动管理系统{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-5 col-md-7">
+            <div class="card shadow-lg border-0 rounded-lg">
+                <div class="card-header text-center py-4" style="background: linear-gradient(135deg, #c41e3a, #8B0000);">
+                    <i class="bi bi-flag-fill text-white display-4 mb-2"></i>
+                    <h3 class="text-white mb-0">党建活动管理系统</h3>
+                    <p class="text-white-50 mb-0">用户登录</p>
+                </div>
+                <div class="card-body p-4">
+                    <form method="POST" action="{{ url_for('auth.login') }}">
+                        <div class="mb-3">
+                            <label for="username" class="form-label">
+                                <i class="bi bi-person me-1"></i>用户名
+                            </label>
+                            <input type="text" class="form-control" id="username" name="username" 
+                                   placeholder="请输入用户名" required autofocus>
+                        </div>
+                        <div class="mb-3">
+                            <label for="password" class="form-label">
+                                <i class="bi bi-lock me-1"></i>密码
+                            </label>
+                            <input type="password" class="form-control" id="password" name="password" 
+                                   placeholder="请输入密码" required>
+                        </div>
+                        <div class="mb-3 form-check">
+                            <input type="checkbox" class="form-check-input" id="remember" name="remember">
+                            <label class="form-check-label" for="remember">记住我</label>
+                        </div>
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary btn-block">
+                                <i class="bi bi-box-arrow-in-right me-2"></i>登录
+                            </button>
+                        </div>
+                    </form>
+                </div>
+                <div class="card-footer text-center py-3">
+                    <div class="small">
+                        还没有账户？
+                        <a href="{{ url_for('auth.register') }}" class="text-primary">立即注册</a>
+                    </div>
+                    <div class="small mt-2">
+                        <a href="{{ url_for('auth.forgot_password') }}" class="text-muted">忘记密码？</a>
+                    </div>
+                </div>
+            </div>
+            <div class="text-center mt-4">
+                <p class="text-muted small">
+                    测试账号：管理员 admin / admin123 | 党员 member / member123
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
