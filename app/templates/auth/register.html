@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+
+{% block title %}注册 - 党建活动管理系统{% endblock %}
+
+{% block content %}
+<div class="container mt-5 mb-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-6 col-md-8">
+            <div class="card shadow-lg border-0 rounded-lg">
+                <div class="card-header text-center py-4" style="background: linear-gradient(135deg, #c41e3a, #8B0000);">
+                    <i class="bi bi-person-plus-fill text-white display-4 mb-2"></i>
+                    <h3 class="text-white mb-0">用户注册</h3>
+                    <p class="text-white-50 mb-0">创建您的账户</p>
+                </div>
+                <div class="card-body p-4">
+                    <form method="POST" action="{{ url_for('auth.register') }}">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="username" class="form-label">
+                                    <i class="bi bi-person me-1"></i>用户名 *
+                                </label>
+                                <input type="text" class="form-control" id="username" name="username" 
+                                       placeholder="请输入用户名" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="name" class="form-label">
+                                    <i class="bi bi-person-badge me-1"></i>姓名 *
+                                </label>
+                                <input type="text" class="form-control" id="name" name="name" 
+                                       placeholder="请输入真实姓名" required>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="password" class="form-label">
+                                    <i class="bi bi-lock me-1"></i>密码 *
+                                </label>
+                                <input type="password" class="form-control" id="password" name="password" 
+                                       placeholder="请输入密码" required>
+                                <div class="form-text">密码至少6位字符</div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="confirm_password" class="form-label">
+                                    <i class="bi bi-lock-fill me-1"></i>确认密码 *
+                                </label>
+                                <input type="password" class="form-control" id="confirm_password" 
+                                       name="confirm_password" placeholder="请再次输入密码" required>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="email" class="form-label">
+                                    <i class="bi bi-envelope me-1"></i>邮箱
+                                </label>
+                                <input type="email" class="form-control" id="email" name="email" 
+                                       placeholder="请输入邮箱地址">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="phone" class="form-label">
+                                    <i class="bi bi-telephone me-1"></i>手机号
+                                </label>
+                                <input type="tel" class="form-control" id="phone" name="phone" 
+                                       placeholder="请输入手机号">
+                            </div>
+                        </div>
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-person-plus me-2"></i>注册账户
+                            </button>
+                        </div>
+                    </form>
+                </div>
+                <div class="card-footer text-center py-3">
+                    <div class="small">
+                        已有账户？
+                        <a href="{{ url_for('auth.login') }}" class="text-primary">立即登录</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

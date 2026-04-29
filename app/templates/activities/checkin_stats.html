@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+
+{% block title %}签到统计 - 党建活动管理系统{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-0 text-gray-800">
+                <i class="bi bi-graph-up me-2"></i>签到统计
+            </h1>
+        </div>
+        <div class="d-flex gap-2">
+            <form method="GET" action="{{ url_for('activities.checkin_stats') }}" class="d-flex gap-2">
+                <select class="form-select" name="days" style="width: 120px;">
+                    <option value="7" {% if days == 7 %}selected{% endif %}>近7天</option>
+                    <option value="30" {% if days == 30 %}selected{% endif %}>近30天</option>
+                    <option value="90" {% if days == 90 %}selected{% endif %}>近90天</option>
+                </select>
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-search me-1"></i>查询
+                </button>
+            </form>
+        </div>
+    </div>
+
+    {% if stats %}
+    <div class="row">
+        <div class="col-md-3 mb-4">
+            <div class="card shadow-sm border-0 stat-card">
+                <div class="card-body text-center">
+                    <div class="display-4 text-primary font-weight-bold">{{ stats|length }}</div>
+                    <div class="text-muted">活动总数</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-4">
+            <div class="card shadow-sm border-0 stat-card">
+                <div class="card-body text-center">
+                    <div class="display-4 text-success font-weight-bold">
+                        {{ stats|sum(attribute='total_registrations') }}
+                    </div>
+                    <div class="text-muted">总报名人数</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-4">
+            <div class="card shadow-sm border-0 stat-card">
+                <div class="card-body text-center">
+                    <div class="display-4 text-info font-weight-bold">
+                        {{ stats|sum(attribute='checked_in') }}
+                    </div>
+                    <div class="text-muted">总签到人数</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-4">
+            <div class="card shadow-sm border-0 stat-card">
+                <div class="card-body text-center">
+                    <div class="display-4 text-warning font-weight-bold">
+                        {% set total_reg = stats|sum(attribute='total_registrations') %}
+                        {% set total_checkin = stats|sum(attribute='checked_in') %}
+                        {% if total_reg > 0 %}
+                            {{ (total_checkin / total_reg * 100)|round(1) }}%
+                        {% else %}
+                            0%
+                        {% endif %}
+                    </div>
+                    <div class="text-muted">平均签到率</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm border-0">
+        <div class="card-header py-3">
+            <h6 class="m-0 font-weight-bold text-primary">
+                <i class="bi bi-list-check me-2"></i>活动签到详情
+            </h6>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>活动名称</th>
+                            <th>活动时间</th>
+                            <th>报名人数</th>
+                            <th>签到人数</th>
+                            <th>签退人数</th>
+                            <th>签到率</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for stat in stats %}
+                        <tr>
+                            <td>
+                                <strong>{{ stat.activity.title }}</strong>
+                                {% if stat.activity.activity_type %}
+                                    <span class="badge bg-secondary ms-1">{{ stat.activity.activity_type }}</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ stat.activity.start_time.strftime('%Y-%m-%d %H:%M') }}</td>
+                            <td>{{ stat.total_registrations }}</td>
+                            <td>
+                                <span class="badge bg-{{ 'success' if stat.checked_in > 0 else 'secondary' }}">
+                                    {{ stat.checked_in }}
+                                </span>
+                            </td>
+                            <td>
+                                <span class="badge bg-{{ 'info' if stat.checked_out > 0 else 'secondary' }}">
+                                    {{ stat.checked_out }}
+                                </span>
+                            </td>
+                            <td>
+                                {% set rate = stat.checkin_rate %}
+                                <div class="d-flex align-items-center">
+                                    <div class="progress me-2" style="width: 80px; height: 8px;">
+                                        <div class="progress-bar bg-{{ 'success' if rate >= 80 else 'warning' if rate >= 50 else 'danger' }}" 
+                                             role="progressbar" 
+                                             style="width: {{ rate }}%;"
+                                             aria-valuenow="{{ rate }}" aria-valuemin="0" aria-valuemax="100">
+                                        </div>
+                                    </div>
+                                    <span class="small">{{ rate }}%</span>
+                                </div>
+                            </td>
+                            <td>
+                                <a href="{{ url_for('activities.detail', activity_id=stat.activity.id) }}" 
+                                   class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                                <a href="{{ url_for('activities.checkins', activity_id=stat.activity.id) }}" 
+                                   class="btn btn-sm btn-outline-info">
+                                    <i class="bi bi-list"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="card shadow-sm border-0">
+        <div class="card-body text-center py-5">
+            <i class="bi bi-graph-up text-muted display-1 mb-3"></i>
+            <p class="text-muted">近{{ days }}天内暂无活动数据</p>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

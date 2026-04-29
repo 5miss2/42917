@@ -1,0 +1,224 @@
+{% extends "base.html" %}
+
+{% block title %}仪表盘 - 党建活动管理系统{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h3 mb-0 text-gray-800">仪表盘</h1>
+        <div class="text-muted">
+            <i class="bi bi-calendar3 me-1"></i>{{ today.strftime('%Y年%m月%d日') }}
+        </div>
+    </div>
+
+    {% if admin_stats %}
+    <div class="row g-4 mb-4">
+        <div class="col-xl-3 col-md-6">
+            <div class="card stat-card h-100">
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col">
+                            <div class="text-xs font-weight-bold text-uppercase mb-1 text-muted">党员总数</div>
+                            <div class="stat-number">{{ admin_stats.total_members }}</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="bi bi-people-fill text-secondary fs-1"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <div class="card stat-card h-100">
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col">
+                            <div class="text-xs font-weight-bold text-uppercase mb-1 text-muted">活动数量</div>
+                            <div class="stat-number">{{ admin_stats.total_activities }}</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="bi bi-calendar-event-fill text-secondary fs-1"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <div class="card stat-card h-100">
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col">
+                            <div class="text-xs font-weight-bold text-uppercase mb-1 text-muted">待审汇报</div>
+                            <div class="stat-number">{{ admin_stats.pending_reports }}</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="bi bi-envelope-open-fill text-secondary fs-1"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <div class="card stat-card h-100">
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col">
+                            <div class="text-xs font-weight-bold text-uppercase mb-1 text-muted">待审学习</div>
+                            <div class="stat-number">{{ admin_stats.pending_learnings }}</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="bi bi-clipboard-check-fill text-secondary fs-1"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="row">
+        <div class="col-md-6 mb-4">
+            <div class="card shadow-sm border-0">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="bi bi-calendar-event me-2"></i>即将开始的活动
+                    </h6>
+                </div>
+                <div class="card-body">
+                    {% if upcoming_activities %}
+                        <div class="list-group list-group-flush">
+                            {% for activity in upcoming_activities %}
+                            <a href="{{ url_for('activities.detail', activity_id=activity.id) }}" 
+                               class="list-group-item list-group-item-action">
+                                <div class="d-flex w-100 justify-content-between">
+                                    <h6 class="mb-1">{{ activity.title }}</h6>
+                                    <small class="text-muted">
+                                        <i class="bi bi-geo-alt me-1"></i>{{ activity.location }}
+                                    </small>
+                                </div>
+                                <p class="mb-1 text-muted small">
+                                    <i class="bi bi-clock me-1"></i>
+                                    {{ activity.start_time.strftime('%Y-%m-%d %H:%M') }}
+                                </p>
+                            </a>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p class="text-muted text-center py-4">
+                            <i class="bi bi-calendar-x me-2"></i>暂无即将开始的活动
+                        </p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 mb-4">
+            <div class="card shadow-sm border-0">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="bi bi-journal-check me-2"></i>我的报名
+                    </h6>
+                </div>
+                <div class="card-body">
+                    {% if my_registrations %}
+                        <div class="list-group list-group-flush">
+                            {% for reg in my_registrations %}
+                            <a href="{{ url_for('activities.detail', activity_id=reg.activity_id) }}" 
+                               class="list-group-item list-group-item-action">
+                                <div class="d-flex w-100 justify-content-between">
+                                    <h6 class="mb-1">{{ reg.activity.title }}</h6>
+                                    <span class="badge bg-{{ 'success' if reg.status == 'registered' else 'secondary' }}">
+                                        {{ '已报名' if reg.status == 'registered' else '已取消' }}
+                                    </span>
+                                </div>
+                                <p class="mb-1 text-muted small">
+                                    <i class="bi bi-calendar me-1"></i>
+                                    {{ reg.activity.start_time.strftime('%Y-%m-%d %H:%M') }}
+                                    {% if reg.activity.start_time < now and reg.activity.end_time > now %}
+                                        <span class="badge bg-info ms-2">进行中</span>
+                                    {% endif %}
+                                </p>
+                            </a>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p class="text-muted text-center py-4">
+                            <i class="bi bi-journal-x me-2"></i>暂无报名记录
+                        </p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-6 mb-4">
+            <div class="card shadow-sm border-0">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="bi bi-check-circle me-2"></i>最近签到
+                    </h6>
+                </div>
+                <div class="card-body">
+                    {% if recent_checkins %}
+                        <div class="table-responsive">
+                            <table class="table table-hover table-sm">
+                                <thead>
+                                    <tr>
+                                        <th>活动名称</th>
+                                        <th>签到时间</th>
+                                        <th>状态</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for checkin in recent_checkins %}
+                                    <tr>
+                                        <td>{{ checkin.activity.title }}</td>
+                                        <td>{{ checkin.checkin_time.strftime('%m-%d %H:%M') }}</td>
+                                        <td>
+                                            {% if checkin.checkout_time %}
+                                                <span class="badge bg-info">已签退</span>
+                                            {% else %}
+                                                <span class="badge bg-success">已签到</span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <p class="text-muted text-center py-4">
+                            <i class="bi bi-check-circle me-2"></i>暂无签到记录
+                        </p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 mb-4">
+            <div class="card shadow-sm border-0">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="bi bi-trophy me-2"></i>积分概览
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="text-center py-3">
+                        <div class="display-4 text-primary font-weight-bold mb-2">{{ user_scores }}</div>
+                        <div class="text-muted">当前总积分</div>
+                    </div>
+                    <div class="d-grid gap-2">
+                        <a href="{{ url_for('scores.index') }}" class="btn btn-primary">
+                            <i class="bi bi-graph-up me-2"></i>查看积分详情
+                        </a>
+                        <a href="{{ url_for('scores.ranking') }}" class="btn btn-outline-primary">
+                            <i class="bi bi-trophy me-2"></i>积分排行榜
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
