@@ -1,0 +1,260 @@
+{% extends "base.html" %}
+
+{% block title %}发布活动 - 党建活动管理系统{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-0 text-gray-800">
+                <i class="bi bi-plus-circle me-2"></i>发布活动
+            </h1>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mt-2 mb-0">
+                    <li class="breadcrumb-item"><a href="{{ url_for('main.dashboard') }}">仪表盘</a></li>
+                    <li class="breadcrumb-item"><a href="{{ url_for('activities.list') }}">活动管理</a></li>
+                    <li class="breadcrumb-item active">发布活动</li>
+                </ol>
+            </nav>
+        </div>
+        <a href="{{ url_for('activities.list') }}" class="btn btn-secondary">
+            <i class="bi bi-arrow-left me-1"></i>返回
+        </a>
+    </div>
+
+    <form method="POST" action="{{ url_for('activities.create') }}">
+        <div class="row">
+            <div class="col-lg-8">
+                <div class="card shadow-sm border-0 mb-4">
+                    <div class="card-header py-3">
+                        <h6 class="m-0 font-weight-bold text-primary">
+                            <i class="bi bi-info-circle me-2"></i>基本信息
+                        </h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label for="title" class="form-label">
+                                活动名称 <span class="text-danger">*</span>
+                            </label>
+                            <input type="text" class="form-control" id="title" name="title" 
+                                   placeholder="请输入活动名称" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="description" class="form-label">
+                                活动描述
+                            </label>
+                            <textarea class="form-control" id="description" name="description" 
+                                      rows="4" placeholder="请输入活动详细描述"></textarea>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="activity_type" class="form-label">
+                                    活动类型
+                                </label>
+                                <select class="form-select" id="activity_type" name="activity_type">
+                                    <option value="">请选择活动类型</option>
+                                    <option value="党员大会">党员大会</option>
+                                    <option value="支部委员会">支部委员会</option>
+                                    <option value="党小组会">党小组会</option>
+                                    <option value="党课">党课</option>
+                                    <option value="主题党日">主题党日</option>
+                                    <option value="志愿服务">志愿服务</option>
+                                    <option value="其他">其他</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="location" class="form-label">
+                                    活动地点
+                                </label>
+                                <input type="text" class="form-control" id="location" name="location" 
+                                       placeholder="请输入活动地点">
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="start_time" class="form-label">
+                                    开始时间 <span class="text-danger">*</span>
+                                </label>
+                                <input type="datetime-local" class="form-control" id="start_time" 
+                                       name="start_time" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="end_time" class="form-label">
+                                    结束时间 <span class="text-danger">*</span>
+                                </label>
+                                <input type="datetime-local" class="form-control" id="end_time" 
+                                       name="end_time" required>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="registration_deadline" class="form-label">
+                                    报名截止时间
+                                </label>
+                                <input type="datetime-local" class="form-control" id="registration_deadline" 
+                                       name="registration_deadline">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="max_participants" class="form-label">
+                                    最大参与人数
+                                </label>
+                                <input type="number" class="form-control" id="max_participants" 
+                                       name="max_participants" min="1" placeholder="不填则不限制">
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="status" class="form-label">
+                                发布状态
+                            </label>
+                            <select class="form-select" id="status" name="status">
+                                <option value="draft">保存为草稿</option>
+                                <option value="published">立即发布</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-4">
+                <div class="card shadow-sm border-0 mb-4">
+                    <div class="card-header py-3">
+                        <h6 class="m-0 font-weight-bold text-primary">
+                            <i class="bi bi-geo-alt me-2"></i>地理位置设置
+                        </h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3 form-check">
+                            <input type="checkbox" class="form-check-input" id="require_location" 
+                                   name="require_location">
+                            <label class="form-check-label" for="require_location">
+                                开启位置验证
+                            </label>
+                            <div class="form-text">开启后，签到时会验证用户位置是否在指定范围内</div>
+                        </div>
+                        
+                        <div id="location_fields" style="display: none;">
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="location_latitude" class="form-label">纬度</label>
+                                    <input type="number" step="any" class="form-control" id="location_latitude" 
+                                           name="location_latitude" placeholder="例如: 39.9042">
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="location_longitude" class="form-label">经度</label>
+                                    <input type="number" step="any" class="form-control" id="location_longitude" 
+                                           name="location_longitude" placeholder="例如: 116.4074">
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="checkin_radius" class="form-label">
+                                    签到范围（米）
+                                </label>
+                                <input type="number" class="form-control" id="checkin_radius" 
+                                       name="checkin_radius" min="1" value="200">
+                                <div class="form-text">用户位置在此范围内才能签到</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card shadow-sm border-0 mb-4">
+                    <div class="card-header py-3">
+                        <h6 class="m-0 font-weight-bold text-primary">
+                            <i class="bi bi-shield-lock me-2"></i>签到设置
+                        </h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3 form-check">
+                            <input type="checkbox" class="form-check-input" id="require_checkin_code" 
+                                   name="require_checkin_code">
+                            <label class="form-check-label" for="require_checkin_code">
+                                开启签到码
+                            </label>
+                            <div class="form-text">开启后，用户需要输入签到码才能签到</div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="checkin_early_minutes" class="form-label">
+                                    提前签到（分钟）
+                                </label>
+                                <input type="number" class="form-control" id="checkin_early_minutes" 
+                                       name="checkin_early_minutes" min="0" value="30">
+                                <div class="form-text">活动开始前多少分钟可签到</div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="checkin_late_minutes" class="form-label">
+                                    延迟签到（分钟）
+                                </label>
+                                <input type="number" class="form-control" id="checkin_late_minutes" 
+                                       name="checkin_late_minutes" min="0" value="0">
+                                <div class="form-text">活动结束后多少分钟仍可签到</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card shadow-sm border-0">
+                    <div class="card-body">
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="bi bi-check-circle me-2"></i>保存活动
+                            </button>
+                            <a href="{{ url_for('activities.list') }}" class="btn btn-outline-secondary">
+                                <i class="bi bi-x-circle me-2"></i>取消
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const requireLocation = document.getElementById('require_location');
+    const locationFields = document.getElementById('location_fields');
+    
+    requireLocation.addEventListener('change', function() {
+        locationFields.style.display = this.checked ? 'block' : 'none';
+    });
+    
+    const now = new Date();
+    const tomorrow = new Date(now);
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    tomorrow.setHours(10, 0, 0, 0);
+    
+    const dayAfter = new Date(tomorrow);
+    dayAfter.setHours(12, 0, 0, 0);
+    
+    function formatDateTime(date) {
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, '0');
+        const day = String(date.getDate()).padStart(2, '0');
+        const hours = String(date.getHours()).padStart(2, '0');
+        const minutes = String(date.getMinutes()).padStart(2, '0');
+        return `${year}-${month}-${day}T${hours}:${minutes}`;
+    }
+    
+    const startTimeInput = document.getElementById('start_time');
+    const endTimeInput = document.getElementById('end_time');
+    const deadlineInput = document.getElementById('registration_deadline');
+    
+    if (startTimeInput && !startTimeInput.value) {
+        startTimeInput.value = formatDateTime(tomorrow);
+    }
+    if (endTimeInput && !endTimeInput.value) {
+        endTimeInput.value = formatDateTime(dayAfter);
+    }
+});
+</script>
+{% endblock %}

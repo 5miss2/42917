@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+
+{% block title %}签到 - 党建活动管理系统{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <div class="card shadow-lg border-0">
+                <div class="card-header text-center py-4" style="background: linear-gradient(135deg, #c41e3a, #8B0000);">
+                    <i class="bi bi-check-circle-fill text-white display-4 mb-2"></i>
+                    <h3 class="text-white mb-0">活动签到</h3>
+                    <p class="text-white-50 mb-0">{{ activity.title }}</p>
+                </div>
+                <div class="card-body p-4">
+                    <div class="mb-4">
+                        <div class="alert alert-info">
+                            <i class="bi bi-info-circle me-2"></i>
+                            <strong>活动信息</strong><br>
+                            <small class="text-muted">
+                                时间: {{ activity.start_time.strftime('%Y-%m-%d %H:%M') }} - {{ activity.end_time.strftime('%Y-%m-%d %H:%M') }}<br>
+                                地点: {{ activity.location or '待定' }}
+                            </small>
+                        </div>
+                    </div>
+
+                    <form method="POST" action="{{ url_for('activities.checkin', activity_id=activity.id) }}">
+                        {% if activity.require_checkin_code %}
+                        <div class="mb-3">
+                            <label for="checkin_code" class="form-label">
+                                <i class="bi bi-shield-lock me-1"></i>签到码 <span class="text-danger">*</span>
+                            </label>
+                            <input type="text" class="form-control form-control-lg text-center" 
+                                   id="checkin_code" name="checkin_code" 
+                                   placeholder="请输入6位签到码" 
+                                   maxlength="6" inputmode="numeric" required>
+                            <div class="form-text">签到码由活动现场管理员提供</div>
+                        </div>
+                        {% endif %}
+
+                        {% if activity.require_location %}
+                        <div class="mb-3">
+                            <label class="form-label">
+                                <i class="bi bi-geo-alt me-1"></i>位置验证 <span class="text-danger">*</span>
+                            </label>
+                            <div class="alert alert-warning">
+                                <i class="bi bi-exclamation-triangle me-2"></i>
+                                此活动需要位置验证，请允许浏览器获取您的位置信息
+                            </div>
+                            <div id="location_status" class="mb-2">
+                                <span class="text-muted"><i class="bi bi-hourglass-split me-1"></i>正在获取位置信息...</span>
+                            </div>
+                            <input type="hidden" id="latitude" name="latitude">
+                            <input type="hidden" id="longitude" name="longitude">
+                        </div>
+                        {% endif %}
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="bi bi-check-circle me-2"></i>确认签到
+                            </button>
+                        </div>
+                    </form>
+                </div>
+                <div class="card-footer text-center py-3">
+                    <a href="{{ url_for('activities.detail', activity_id=activity.id) }}" class="text-muted">
+                        <i class="bi bi-arrow-left me-1"></i>返回活动详情
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+{% if activity.require_location %}
+document.addEventListener('DOMContentLoaded', function() {
+    const locationStatus = document.getElementById('location_status');
+    const latitudeInput = document.getElementById('latitude');
+    const longitudeInput = document.getElementById('longitude');
+    
+    if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+            function(position) {
+                latitudeInput.value = position.coords.latitude;
+                longitudeInput.value = position.coords.longitude;
+                locationStatus.innerHTML = '<span class="text-success"><i class="bi bi-check-circle me-1"></i>位置获取成功</span>';
+            },
+            function(error) {
+                let errorMsg = '';
+                switch(error.code) {
+                    case error.PERMISSION_DENIED:
+                        errorMsg = '用户拒绝了位置请求';
+                        break;
+                    case error.POSITION_UNAVAILABLE:
+                        errorMsg = '位置信息不可用';
+                        break;
+                    case error.TIMEOUT:
+                        errorMsg = '获取位置超时';
+                        break;
+                    default:
+                        errorMsg = '获取位置时发生未知错误';
+                }
+                locationStatus.innerHTML = '<span class="text-danger"><i class="bi bi-x-circle me-1"></i>' + errorMsg + '</span>';
+            }
+        );
+    } else {
+        locationStatus.innerHTML = '<span class="text-danger"><i class="bi bi-x-circle me-1"></i>您的浏览器不支持地理定位</span>';
+    }
+});
+{% endif %}
+</script>
+{% endblock %}

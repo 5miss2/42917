@@ -43,6 +43,77 @@
         </div>
     </div>
 
+    {% if current_user.has_role('admin') or current_user.has_role('secretary') %}
+        {% if activity.require_checkin_code and activity.status == 'published' %}
+        <div class="card shadow-sm border-0 mb-4 border-primary">
+            <div class="card-header py-3 bg-primary text-white">
+                <h6 class="m-0 font-weight-bold">
+                    <i class="bi bi-shield-lock me-2"></i>签到码管理
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="row align-items-center">
+                    <div class="col-md-6">
+                        {% if activity.checkin_code %}
+                            <div class="d-flex align-items-center">
+                                <div class="me-3">
+                                    <div class="text-muted small">当前签到码</div>
+                                    <div class="display-4 text-primary font-weight-bold font-monospace">
+                                        {{ activity.checkin_code }}
+                                    </div>
+                                </div>
+                                {% if activity.checkin_code_expires_at %}
+                                <div class="ms-3">
+                                    {% if activity.checkin_code_expires_at > now %}
+                                        <span class="badge bg-success">有效</span>
+                                        <div class="text-muted small mt-1">
+                                            过期时间: {{ activity.checkin_code_expires_at.strftime('%Y-%m-%d %H:%M') }}
+                                        </div>
+                                    {% else %}
+                                        <span class="badge bg-danger">已过期</span>
+                                    {% endif %}
+                                </div>
+                                {% endif %}
+                            </div>
+                        {% else %}
+                            <div class="text-muted">
+                                <i class="bi bi-info-circle me-2"></i>
+                                尚未生成签到码
+                            </div>
+                        {% endif %}
+                    </div>
+                    <div class="col-md-6">
+                        <form method="POST" action="{{ url_for('activities.generate_checkin_code', activity_id=activity.id) }}" 
+                              class="d-flex gap-2 align-items-end">
+                            <div class="flex-grow-1">
+                                <label class="form-label small text-muted">签到码长度</label>
+                                <select class="form-select" name="code_length">
+                                    <option value="4">4位</option>
+                                    <option value="6" selected>6位</option>
+                                    <option value="8">8位</option>
+                                </select>
+                            </div>
+                            <div class="flex-grow-1">
+                                <label class="form-label small text-muted">有效期（分钟）</label>
+                                <select class="form-select" name="expires_minutes">
+                                    <option value="30">30分钟</option>
+                                    <option value="60" selected>60分钟</option>
+                                    <option value="120">120分钟</option>
+                                    <option value="480">8小时</option>
+                                </select>
+                            </div>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-arrow-repeat me-1"></i>
+                                {% if activity.checkin_code %}刷新{% else %}生成{% endif %}
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    {% endif %}
+
     <div class="row">
         <div class="col-lg-8">
             <div class="card shadow-sm border-0 mb-4">
@@ -98,6 +169,34 @@
                         </div>
                     </div>
 
+                    {% if current_user.has_role('admin') or current_user.has_role('secretary') %}
+                    <div class="row mb-4">
+                        <div class="col-12">
+                            <div class="alert alert-info">
+                                <h6 class="alert-heading"><i class="bi bi-info-circle me-2"></i>签到设置</h6>
+                                <div class="row">
+                                    <div class="col-md-4">
+                                        <i class="bi bi-clock me-1"></i>
+                                        提前签到: {{ activity.checkin_early_minutes or 30 }}分钟
+                                    </div>
+                                    <div class="col-md-4">
+                                        <i class="bi bi-clock-history me-1"></i>
+                                        延迟签到: {{ activity.checkin_late_minutes or 0 }}分钟
+                                    </div>
+                                    <div class="col-md-4">
+                                        {% if activity.require_checkin_code %}
+                                            <span class="badge bg-primary"><i class="bi bi-check me-1"></i>需签到码</span>
+                                        {% endif %}
+                                        {% if activity.require_location %}
+                                            <span class="badge bg-info"><i class="bi bi-geo-alt me-1"></i>需位置验证</span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+
                     <div class="mb-3">
                         <h6 class="text-muted mb-2">活动描述</h6>
                         <p class="mb-0">{{ activity.description or '暂无描述' }}</p>
@@ -116,10 +215,18 @@
             <div class="card shadow-sm border-0 mb-4">
                 <div class="card-header py-3 d-flex justify-content-between align-items-center">
                     <h6 class="m-0 font-weight-bold text-primary">报名列表</h6>
-                    <a href="{{ url_for('activities.registrations', activity_id=activity.id) }}" 
-                       class="btn btn-sm btn-outline-primary">
-                        查看全部
-                    </a>
+                    <div class="d-flex gap-2">
+                        {% if activity.status == 'published' %}
+                        <a href="{{ url_for('activities.admin_checkin', activity_id=activity.id) }}" 
+                           class="btn btn-sm btn-outline-primary">
+                            <i class="bi bi-person-check me-1"></i>管理员代签
+                        </a>
+                        {% endif %}
+                        <a href="{{ url_for('activities.registrations', activity_id=activity.id) }}" 
+                           class="btn btn-sm btn-outline-secondary">
+                            查看全部
+                        </a>
+                    </div>
                 </div>
                 <div class="card-body">
                     <div class="table-responsive">
@@ -128,6 +235,7 @@
                                 <tr>
                                     <th>姓名</th>
                                     <th>报名时间</th>
+                                    <th>签到状态</th>
                                     <th>状态</th>
                                 </tr>
                             </thead>
@@ -136,6 +244,18 @@
                                 <tr>
                                     <td>{{ reg.user.member.name if reg.user.member else reg.user.username }}</td>
                                     <td>{{ reg.registered_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                                    <td>
+                                        {% set user_checkin = checkins | selectattr('user_id', 'equalto', reg.user_id) | list | first %}
+                                        {% if user_checkin %}
+                                            {% if user_checkin.checkout_time %}
+                                                <span class="badge bg-info">已完成</span>
+                                            {% else %}
+                                                <span class="badge bg-success">已签到</span>
+                                            {% endif %}
+                                        {% else %}
+                                            <span class="badge bg-secondary">未签到</span>
+                                        {% endif %}
+                                    </td>
                                     <td>
                                         <span class="badge bg-{{ 'success' if reg.status == 'registered' else 'secondary' }}">
                                             {{ '已报名' if reg.status == 'registered' else '已取消' }}
@@ -160,19 +280,24 @@
                     {% if activity.status == 'published' %}
                         {% if registration and registration.status == 'registered' %}
                             {% if not checkin %}
-                                {% if activity.start_time <= now and activity.end_time >= now %}
+                                {% if activity.is_checkin_time() %}
                                     <a href="{{ url_for('activities.checkin', activity_id=activity.id) }}" 
                                        class="btn btn-success w-100 mb-2">
                                         <i class="bi bi-check-circle me-2"></i>立即签到
                                     </a>
-                                {% elif activity.start_time > now %}
+                                {% elif now < activity.start_time %}
                                     <div class="alert alert-info text-center small">
                                         <i class="bi bi-clock me-1"></i>
-                                        签到将在活动开始后开放
+                                        签到将在活动开始前{{ activity.checkin_early_minutes or 30 }}分钟开放
+                                    </div>
+                                {% elif now > activity.end_time %}
+                                    <div class="alert alert-secondary text-center small">
+                                        <i class="bi bi-x-circle me-1"></i>
+                                        签到时间已结束
                                     </div>
                                 {% endif %}
                             {% else %}
-                                {% if not checkin.checkout_time and activity.end_time >= now %}
+                                {% if not checkin.checkout_time and now <= activity.end_time + timedelta(minutes=activity.checkin_late_minutes or 0) %}
                                     <form method="POST" 
                                           action="{{ url_for('activities.checkout', activity_id=activity.id) }}">
                                         <button type="submit" class="btn btn-warning w-100 mb-2">
@@ -187,6 +312,7 @@
                                 {% endif %}
                             {% endif %}
 
+                            {% if activity.start_time > now %}
                             <form method="POST" 
                                   action="{{ url_for('activities.cancel_registration', activity_id=activity.id) }}"
                                   onsubmit="return confirm('确定要取消报名吗？');">
@@ -194,8 +320,9 @@
                                     <i class="bi bi-x-circle me-1"></i>取消报名
                                 </button>
                             </form>
+                            {% endif %}
                         {% elif not registration or registration.status == 'cancelled' %}
-                            {% if activity.is_registration_open() %}
+                            {% if activity.get_registration_open() %}
                                 {% if activity.get_available_spots() is none or activity.get_available_spots() > 0 %}
                                     <form method="POST" 
                                           action="{{ url_for('activities.register', activity_id=activity.id) }}">
@@ -255,6 +382,14 @@
                                 </span>
                             </div>
                         </li>
+                        <li class="list-group-item px-0">
+                            <div class="d-flex justify-content-between">
+                                <span class="text-muted">签到方式</span>
+                                <span class="badge bg-{{ 'secondary' if checkin.checkin_method == 'admin' else 'info' }}">
+                                    {{ checkin.get_checkin_method_display() }}
+                                </span>
+                            </div>
+                        </li>
                         {% if checkin.get_duration() %}
                         <li class="list-group-item px-0">
                             <div class="d-flex justify-content-between">
@@ -263,7 +398,35 @@
                             </div>
                         </li>
                         {% endif %}
+                        {% if checkin.remarks %}
+                        <li class="list-group-item px-0">
+                            <div class="d-flex justify-content-between">
+                                <span class="text-muted">备注</span>
+                                <span class="small">{{ checkin.remarks }}</span>
+                            </div>
+                        </li>
+                        {% endif %}
                     </ul>
+                </div>
+            </div>
+            {% endif %}
+
+            {% if current_user.has_role('admin') or current_user.has_role('secretary') and activity.status == 'published' %}
+            <div class="card shadow-sm border-0">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">管理功能</h6>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="{{ url_for('activities.checkins', activity_id=activity.id) }}" 
+                           class="btn btn-outline-primary">
+                            <i class="bi bi-list-check me-2"></i>签到记录
+                        </a>
+                        <a href="{{ url_for('activities.admin_checkin', activity_id=activity.id) }}" 
+                           class="btn btn-outline-info">
+                            <i class="bi bi-person-check me-2"></i>管理员代签
+                        </a>
+                    </div>
                 </div>
             </div>
             {% endif %}
