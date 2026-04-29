@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+
+{% block title %}党建活动管理系统{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center align-items-center min-vh-75">
+        <div class="col-lg-10">
+            <div class="text-center mb-5">
+                <div class="mb-4">
+                    <i class="bi bi-flag-fill text-danger display-1"></i>
+                </div>
+                <h1 class="display-4 mb-3 text-danger">党建活动管理系统</h1>
+                <p class="lead text-muted mb-4">
+                    全流程线上化闭环管理，满足党建活动日常运营全部需求
+                </p>
+            </div>
+
+            <div class="row g-4 mb-5">
+                <div class="col-md-4">
+                    <div class="card h-100 shadow-sm border-0">
+                        <div class="card-body text-center">
+                            <i class="bi bi-people-fill text-danger display-4 mb-3"></i>
+                            <h5 class="card-title">党员信息管理</h5>
+                            <p class="card-text text-muted">完善的党员档案管理，支持信息录入、编辑、查询等功能</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card h-100 shadow-sm border-0">
+                        <div class="card-body text-center">
+                            <i class="bi bi-calendar-event-fill text-danger display-4 mb-3"></i>
+                            <h5 class="card-title">活动发布管理</h5>
+                            <p class="card-text text-muted">便捷的活动发布功能，支持在线报名、签到打卡</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card h-100 shadow-sm border-0">
+                        <div class="card-body text-center">
+                            <i class="bi bi-trophy-fill text-danger display-4 mb-3"></i>
+                            <h5 class="card-title">积分统计管理</h5>
+                            <p class="card-text text-muted">完善的积分体系，激励党员积极参与组织生活</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-md-3">
+                    <div class="card h-100 shadow-sm border-0">
+                        <div class="card-body text-center">
+                            <i class="bi bi-book-fill text-danger display-4 mb-3"></i>
+                            <h6 class="card-title">学习记录</h6>
+                            <p class="card-text text-muted small">在线提交学习记录</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card h-100 shadow-sm border-0">
+                        <div class="card-body text-center">
+                            <i class="bi bi-file-earmark-text-fill text-danger display-4 mb-3"></i>
+                            <h6 class="card-title">思想汇报</h6>
+                            <p class="card-text text-muted small">在线提交思想汇报</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card h-100 shadow-sm border-0">
+                        <div class="card-body text-center">
+                            <i class="bi bi-check-circle-fill text-danger display-4 mb-3"></i>
+                            <h6 class="card-title">签到打卡</h6>
+                            <p class="card-text text-muted small">活动现场签到签退</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card h-100 shadow-sm border-0">
+                        <div class="card-body text-center">
+                            <i class="bi bi-graph-up-arrow text-danger display-4 mb-3"></i>
+                            <h6 class="card-title">数据统计</h6>
+                            <p class="card-text text-muted small">多维度数据统计分析</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="text-center mt-5">
+                <a href="{{ url_for('auth.login') }}" class="btn btn-primary btn-lg me-3">
+                    <i class="bi bi-box-arrow-in-right me-2"></i>登录系统
+                </a>
+                <a href="{{ url_for('auth.register') }}" class="btn btn-outline-primary btn-lg">
+                    <i class="bi bi-person-plus me-2"></i>立即注册
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

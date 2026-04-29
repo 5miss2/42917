@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+
+{% block title %}积分管理 - 党建活动管理系统{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h3 mb-0 text-gray-800">
+            <i class="bi bi-trophy me-2"></i>积分管理
+        </h1>
+        <div class="d-flex gap-2">
+            <a href="{{ url_for('scores.ranking') }}" class="btn btn-outline-primary">
+                <i class="bi bi-graph-up me-1"></i>积分排行
+            </a>
+            <a href="{{ url_for('scores.history') }}" class="btn btn-outline-primary">
+                <i class="bi bi-clock-history me-1"></i>历史记录
+            </a>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-4 mb-4">
+            <div class="card shadow-sm border-0">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">积分概览</h6>
+                </div>
+                <div class="card-body text-center py-4">
+                    <div class="display-3 text-primary font-weight-bold mb-2">
+                        {{ total_score }}
+                    </div>
+                    <div class="text-muted">当前总积分</div>
+                    <div class="mt-3">
+                        <div class="text-muted small">本月积分: 
+                            <span class="text-primary font-weight-bold">{{ monthly_scores }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card shadow-sm border-0 mt-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">积分类型统计</h6>
+                </div>
+                <div class="card-body">
+                    {% if score_types %}
+                        {% for st in score_types %}
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between mb-1">
+                                <span class="text-muted">
+                                    {% if st.score_type == 'activity_participation' %}
+                                        活动参与
+                                    {% elif st.score_type == 'learning' %}
+                                        学习记录
+                                    {% elif st.score_type == 'report' %}
+                                        思想汇报
+                                    {% elif st.score_type == 'award' %}
+                                        奖励/处罚
+                                    {% else %}
+                                        {{ st.score_type }}
+                                    {% endif %}
+                                </span>
+                                <span class="font-weight-bold text-primary">{{ st.total }}</span>
+                            </div>
+                            <div class="progress" style="height: 6px;">
+                                <div class="progress-bar bg-primary" role="progressbar" 
+                                     style="width: {{ (st.total / total_score * 100) if total_score > 0 else 0 }}%;"
+                                     aria-valuenow="{{ st.total }}" aria-valuemin="0" aria-valuemax="{{ total_score }}">
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <p class="text-muted text-center py-3">暂无积分数据</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-8 mb-4">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-header py-3 d-flex justify-content-between align-items-center">
+                    <h6 class="m-0 font-weight-bold text-primary">最近积分记录</h6>
+                    <a href="{{ url_for('scores.history') }}" class="btn btn-sm btn-outline-primary">
+                        查看全部
+                    </a>
+                </div>
+                <div class="card-body">
+                    {% if scores %}
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>时间</th>
+                                        <th>类型</th>
+                                        <th>描述</th>
+                                        <th>积分</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for score in scores %}
+                                    <tr>
+                                        <td>{{ score.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                                        <td>
+                                            {% if score.score_type == 'activity_participation' %}
+                                                <span class="badge bg-info">活动参与</span>
+                                            {% elif score.score_type == 'learning' %}
+                                                <span class="badge bg-success">学习记录</span>
+                                            {% elif score.score_type == 'report' %}
+                                                <span class="badge bg-primary">思想汇报</span>
+                                            {% elif score.score_type == 'award' %}
+                                                <span class="badge bg-warning text-dark">奖励/处罚</span>
+                                            {% else %}
+                                                <span class="badge bg-secondary">{{ score.score_type }}</span>
+                                            {% endif %}
+                                        </td>
+                                        <td class="small">{{ score.description or '-' }}</td>
+                                        <td>
+                                            <span class="font-weight-bold {{ 'text-success' if score.points > 0 else 'text-danger' }}">
+                                                {{ '+' if score.points > 0 }}{{ score.points }}
+                                            </span>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-5">
+                            <i class="bi bi-journal-x text-muted display-1 mb-3"></i>
+                            <p class="text-muted">暂无积分记录</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+
+{% block title %}活动管理 - 党建活动管理系统{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h3 mb-0 text-gray-800">
+            <i class="bi bi-calendar-event me-2"></i>活动管理
+        </h1>
+        {% if current_user.has_role('admin') or current_user.has_role('secretary') %}
+        <a href="{{ url_for('activities.create') }}" class="btn btn-primary">
+            <i class="bi bi-plus-circle me-1"></i>发布活动
+        </a>
+        {% endif %}
+    </div>
+
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-body">
+            <form method="GET" action="{{ url_for('activities.list') }}">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <input type="text" class="form-control" name="search" 
+                               placeholder="搜索活动名称/地点/描述..." value="{{ search }}">
+                    </div>
+                    <div class="col-md-4">
+                        <select class="form-select" name="status">
+                            <option value="">全部状态</option>
+                            <option value="upcoming" {% if status == 'upcoming' %}selected{% endif %}>即将开始</option>
+                            <option value="ongoing" {% if status == 'ongoing' %}selected{% endif %}>进行中</option>
+                            <option value="completed" {% if status == 'completed' %}selected{% endif %}>已结束</option>
+                            <option value="draft" {% if status == 'draft' %}selected{% endif %}>草稿</option>
+                            <option value="cancelled" {% if status == 'cancelled' %}selected{% endif %}>已取消</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="bi bi-search me-1"></i>搜索
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    {% if activities %}
+        <div class="row g-4">
+            {% for activity in activities %}
+            <div class="col-lg-6 col-xl-4">
+                <div class="card shadow-sm border-0 h-100">
+                    <div class="card-header py-3 d-flex justify-content-between align-items-center">
+                        <span class="badge bg-{{ 'success' if activity.status == 'published' else 'secondary' }} me-2">
+                            {% if activity.status == 'draft' %}草稿
+                            {% elif activity.status == 'published' %}已发布
+                            {% elif activity.status == 'cancelled' %}已取消
+                            {% else %}{{ activity.status }}
+                            {% endif %}
+                        </span>
+                        {% if activity.activity_type %}
+                        <span class="badge bg-info">{{ activity.activity_type }}</span>
+                        {% endif %}
+                    </div>
+                    <div class="card-body">
+                        <h5 class="card-title">{{ activity.title }}</h5>
+                        <p class="card-text text-muted small" style="display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">
+                            {{ activity.description or '暂无描述' }}
+                        </p>
+                        <ul class="list-unstyled text-muted small mb-3">
+                            <li class="mb-1">
+                                <i class="bi bi-clock me-2"></i>
+                                {{ activity.start_time.strftime('%Y-%m-%d %H:%M') }}
+                            </li>
+                            <li class="mb-1">
+                                <i class="bi bi-geo-alt me-2"></i>{{ activity.location or '待定' }}
+                            </li>
+                            {% if activity.max_participants %}
+                            <li class="mb-1">
+                                <i class="bi bi-people me-2"></i>
+                                已报名: {{ activity.get_current_registrations() }}/{{ activity.max_participants }}
+                            </li>
+                            {% endif %}
+                        </ul>
+                    </div>
+                    <div class="card-footer bg-white border-top-0">
+                        <div class="d-flex justify-content-between align-items-center">
+                            {% if activity.id in registered_ids %}
+                                <span class="badge bg-success">
+                                    <i class="bi bi-check-circle me-1"></i>已报名
+                                </span>
+                            {% elif activity.is_registration_open() %}
+                                {% if activity.get_available_spots() is none or activity.get_available_spots() > 0 %}
+                                    <span class="badge bg-info">报名中</span>
+                                {% else %}
+                                    <span class="badge bg-warning">名额已满</span>
+                                {% endif %}
+                            {% else %}
+                                <span class="badge bg-secondary">报名结束</span>
+                            {% endif %}
+                            <a href="{{ url_for('activities.detail', activity_id=activity.id) }}" 
+                               class="btn btn-sm btn-outline-primary">
+                                查看详情 <i class="bi bi-arrow-right ms-1"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="card shadow-sm border-0">
+            <div class="card-body text-center py-5">
+                <i class="bi bi-calendar-x text-muted display-1 mb-3"></i>
+                <p class="text-muted">暂无活动</p>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

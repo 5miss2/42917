@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+
+{% block title %}学习记录 - 党建活动管理系统{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h3 mb-0 text-gray-800">
+            <i class="bi bi-book me-2"></i>学习记录
+        </h1>
+        <div class="d-flex gap-2">
+            {% if current_user.has_role('admin') or current_user.has_role('secretary') %}
+            <a href="{{ url_for('learnings.pending') }}" class="btn btn-outline-primary">
+                <i class="bi bi-clipboard-check me-1"></i>待审核
+            </a>
+            {% endif %}
+            <a href="{{ url_for('learnings.create') }}" class="btn btn-primary">
+                <i class="bi bi-plus-circle me-1"></i>提交学习记录
+            </a>
+        </div>
+    </div>
+
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-body">
+            <form method="GET" action="{{ url_for('learnings.list') }}">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <select class="form-select" name="status">
+                            <option value="">全部状态</option>
+                            <option value="pending" {% if status == 'pending' %}selected{% endif %}>待审核</option>
+                            <option value="approved" {% if status == 'approved' %}selected{% endif %}>已通过</option>
+                            <option value="rejected" {% if status == 'rejected' %}selected{% endif %}>已驳回</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="bi bi-search me-1"></i>筛选
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    {% if records %}
+        <div class="card shadow-sm border-0">
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>标题</th>
+                                <th>学习类型</th>
+                                <th>学习日期</th>
+                                <th>学习时长</th>
+                                <th>状态</th>
+                                <th>提交时间</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for record in records %}
+                            <tr>
+                                <td>
+                                    <a href="{{ url_for('learnings.detail', record_id=record.id) }}">
+                                        <strong>{{ record.title }}</strong>
+                                    </a>
+                                </td>
+                                <td>{{ record.learning_type or '-' }}</td>
+                                <td>
+                                    {% if record.learning_date %}
+                                        {{ record.learning_date.strftime('%Y-%m-%d') }}
+                                    {% else %}
+                                        -
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if record.duration_minutes %}
+                                        {{ record.duration_minutes }} 分钟
+                                    {% else %}
+                                        -
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if record.status == 'pending' %}
+                                        <span class="badge bg-warning text-dark">待审核</span>
+                                    {% elif record.status == 'approved' %}
+                                        <span class="badge bg-success">已通过</span>
+                                    {% elif record.status == 'rejected' %}
+                                        <span class="badge bg-danger">已驳回</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary">{{ record.status }}</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ record.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                                <td>
+                                    <a href="{{ url_for('learnings.detail', record_id=record.id) }}" 
+                                       class="btn btn-sm btn-outline-primary">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                    {% if record.status == 'pending' %}
+                                    <a href="{{ url_for('learnings.edit', record_id=record.id) }}" 
+                                       class="btn btn-sm btn-outline-secondary">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    <form method="POST" 
+                                          action="{{ url_for('learnings.delete', record_id=record.id) }}"
+                                          class="d-inline"
+                                          onsubmit="return confirm('确定要删除此学习记录吗？');">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </form>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    {% else %}
+        <div class="card shadow-sm border-0">
+            <div class="card-body text-center py-5">
+                <i class="bi bi-journal-x text-muted display-1 mb-3"></i>
+                <p class="text-muted">暂无学习记录</p>
+                <a href="{{ url_for('learnings.create') }}" class="btn btn-primary">
+                    <i class="bi bi-plus-circle me-1"></i>提交第一条学习记录
+                </a>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

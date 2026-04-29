@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+
+{% block title %}党员信息 - 党建活动管理系统{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h3 mb-0 text-gray-800">
+            <i class="bi bi-people me-2"></i>党员信息
+        </h1>
+        <a href="{{ url_for('members.create') }}" class="btn btn-primary">
+            <i class="bi bi-plus-circle me-1"></i>新增党员
+        </a>
+    </div>
+
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-body">
+            <form method="GET" action="{{ url_for('members.list') }}">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <input type="text" class="form-control" name="search" 
+                               placeholder="搜索姓名/党支部..." value="{{ search }}">
+                    </div>
+                    <div class="col-md-3">
+                        <select class="form-select" name="branch">
+                            <option value="">全部党支部</option>
+                            {% for branch in branches %}
+                            <option value="{{ branch }}" {% if branch == current_branch %}selected{% endif %}>
+                                {{ branch }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <select class="form-select" name="status">
+                            <option value="">全部状态</option>
+                            <option value="active" {% if status == 'active' %}selected{% endif %}>在职</option>
+                            <option value="inactive" {% if status == 'inactive' %}selected{% endif %}>离职</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="bi bi-search me-1"></i>搜索
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="card shadow-sm border-0">
+        <div class="card-body">
+            {% if members %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>姓名</th>
+                                <th>性别</th>
+                                <th>党支部</th>
+                                <th>职务</th>
+                                <th>入党日期</th>
+                                <th>状态</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for member in members %}
+                            <tr>
+                                <td>
+                                    <strong>{{ member.name }}</strong>
+                                    {% if member.user.role %}
+                                        <span class="badge bg-secondary ms-1">{{ member.user.role.name }}</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ member.gender or '-' }}</td>
+                                <td>{{ member.party_branch or '-' }}</td>
+                                <td>{{ member.position or '-' }}</td>
+                                <td>
+                                    {% if member.join_date %}
+                                        {{ member.join_date.strftime('%Y-%m-%d') }}
+                                    {% else %}
+                                        -
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if member.is_active %}
+                                        <span class="badge bg-success">在职</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary">离职</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <a href="{{ url_for('members.detail', member_id=member.id) }}" 
+                                       class="btn btn-sm btn-outline-primary">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                    <a href="{{ url_for('members.admin_edit', member_id=member.id) }}" 
+                                       class="btn btn-sm btn-outline-secondary">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="text-center py-5">
+                    <i class="bi bi-people text-muted display-1 mb-3"></i>
+                    <p class="text-muted">暂无党员信息</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
